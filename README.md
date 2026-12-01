@@ -36,7 +36,7 @@ Before installing the bot, you need:
 ## Installation Instructions
 
 1. Clone or download this GitHub repository.
-2. Open Terminal in the project folder.
+2. creat a project folder.
 3. Create a virtual environment:
 
    `python3 -m venv venv`
