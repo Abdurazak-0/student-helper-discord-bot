@@ -1,4 +1,5 @@
 
+
 name: Student Helper Bot
 
 on:
@@ -25,4 +26,4 @@ jobs:
         env:
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
           SERPER_API_KEY: ${{ secrets.SERPER_API_KEY }}
-        run: python bot.py
+        run: python -u bot.py
