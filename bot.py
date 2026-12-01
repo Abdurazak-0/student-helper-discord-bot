@@ -5,6 +5,7 @@ import os
 import requests
 import asyncio
 
+
 # Set up the bot
 intents = discord.Intents.default()
 intents.message_content = True
@@ -12,7 +13,7 @@ intents.message_content = True
 bot = commands.Bot(command_prefix="!", intents=intents)
 
 
-# Search Google
+# Search Google using Serper
 def search_google(question):
     api_key = os.getenv("SERPER_API_KEY")
 
@@ -45,7 +46,7 @@ def search_google(question):
     return response.json().get("organic", [])
 
 
-# Get Google esults
+# Get an answer from Google
 async def get_answer(question):
     try:
         results = await asyncio.to_thread(
@@ -79,23 +80,33 @@ async def get_answer(question):
     except requests.RequestException:
         return "Google Search is not available right now."
 
-    except Exception:
+    except Exception as error:
+        print("Search error:", error)
         return "Something went wrong. Please try again."
 
 
-# Start the bot
+# Check when the bot starts
 @bot.event
 async def on_ready():
-    print("Student Helper Bot is online!")
-    print("Bot name:", bot.user)
+    print("Student Helper Bot is online!", flush=True)
+    print("Bot name:", bot.user, flush=True)
 
-    await bot.tree.sync()
+    try:
+        synced = await bot.tree.sync()
+        print(
+            f"Commands are ready! Total commands: {len(synced)}",
+            flush=True
+        )
 
-    print("Commands are ready!")
+    except Exception as error:
+        print("Command sync error:", error, flush=True)
 
 
 # Help command
-@bot.tree.command(name="help", description="Show bot information")
+@bot.tree.command(
+    name="help",
+    description="Show bot information"
+)
 async def help_command(interaction: discord.Interaction):
     await interaction.response.send_message(
         "Hello! I am the Student Helper Bot.\n"
@@ -105,7 +116,10 @@ async def help_command(interaction: discord.Interaction):
 
 
 # Study command
-@bot.tree.command(name="study", description="Get a study tip")
+@bot.tree.command(
+    name="study",
+    description="Get a study tip"
+)
 async def study(interaction: discord.Interaction):
     await interaction.response.send_message(
         "Study tip: Review your notes every day. "
@@ -114,7 +128,10 @@ async def study(interaction: discord.Interaction):
 
 
 # Homework command
-@bot.tree.command(name="homework", description="Get a homework tip")
+@bot.tree.command(
+    name="homework",
+    description="Get a homework tip"
+)
 async def homework(interaction: discord.Interaction):
     await interaction.response.send_message(
         "Homework tip: Write down your assignments "
@@ -146,8 +163,14 @@ async def resources(interaction: discord.Interaction):
 
 
 # Ask command
-@bot.tree.command(name="ask", description="Search Google for a question")
-async def ask(interaction: discord.Interaction, question: str):
+@bot.tree.command(
+    name="ask",
+    description="Search Google for a question"
+)
+async def ask(
+    interaction: discord.Interaction,
+    question: str
+):
     await interaction.response.defer()
 
     answer = await get_answer(question)
@@ -155,7 +178,7 @@ async def ask(interaction: discord.Interaction, question: str):
     await interaction.followup.send(answer)
 
 
-# Reply to normal messages in student-help
+# Reply 
 @bot.event
 async def on_message(message):
     if message.author.bot:
@@ -165,16 +188,14 @@ async def on_message(message):
         return
 
     if message.channel.name != "student-help":
+        await bot.process_commands(message)
         return
 
     question = message.content.strip()
 
-    if len(question) < 3:
-        return
-
-    answer = await get_answer(question)
-
-    await message.reply(answer)
+    if len(question) >= 3:
+        answer = await get_answer(question)
+        await message.reply(answer)
 
     await bot.process_commands(message)
 
@@ -184,7 +205,7 @@ token = os.getenv("DISCORD_TOKEN")
 search_key = os.getenv("SERPER_API_KEY")
 
 if token and search_key:
+    print("Starting Student Helper Bot...", flush=True)
     bot.run(token)
 else:
-    print("Please set your Discord token and Google Search API key.")
-
+    print("Please add your Discord token and Serper API key.", flush=True)
